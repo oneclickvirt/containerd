@@ -3,8 +3,9 @@ FROM openeuler/openeuler:22.03
 ENV ROOT_PASSWORD="" \
     IPV6_ENABLED=false
 
-RUN dnf update -y && \
-    dnf install -y \
+RUN if command -v dnf >/dev/null; then pm=dnf; else pm=yum; fi && \
+    "$pm" update -y && \
+    "$pm" install -y \
         openssh-server \
         openssh-clients \
         sudo \
@@ -21,30 +22,11 @@ RUN dnf update -y && \
         cronie \
         python3 \
         tzdata && \
-    dnf clean all || \
-    yum update -y && \
-    yum install -y \
-        openssh-server \
-        openssh-clients \
-        sudo \
-        curl \
-        wget \
-        ca-certificates \
-        net-tools \
-        iproute \
-        iptables \
-        iputils \
-        vim \
-        nano \
-        htop \
-        cronie \
-        python3 \
-        tzdata && \
-    yum clean all
+    "$pm" clean all && \
+    rm -f /etc/ssh/ssh_host_*
 
 # SSH 基础配置
 RUN mkdir -p /var/run/sshd && \
-    ssh-keygen -A && \
     sed -i 's/#PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config && \
     sed -i 's/#PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config && \
     sed -i 's/#PubkeyAuthentication.*/PubkeyAuthentication yes/' /etc/ssh/sshd_config || true

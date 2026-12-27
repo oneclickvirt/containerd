@@ -85,6 +85,13 @@ jobs:
         gzip -t spiritlhl_${{ matrix.tag_prefix }}_arm64.tar.gz
         rm -f /tmp/raw_${{ matrix.tag_prefix }}_arm64.tar
         echo "arm64 tar size: $(du -sh spiritlhl_${{ matrix.tag_prefix }}_arm64.tar.gz)"
+    - name: Boot and restart both release archives with containerd
+      run: |
+        set -euo pipefail
+        for arch in amd64 arm64; do
+          sudo bash tests/native_image_boot.sh "spiritlhl_${{ matrix.tag_prefix }}_${arch}.tar.gz" \
+            "docker.io/spiritlhl/${{ matrix.tag_prefix }}:latest" "$arch"
+        done
     - name: Upload tars to GitHub Release
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
