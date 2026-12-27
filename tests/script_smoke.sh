@@ -109,6 +109,7 @@ chmod +x "$tmpbin/nerdctl"
 cat > "$tmpbin/curl" <<'FAKECURL'
 #!/bin/sh
 output=""
+url=""
 while [ "$#" -gt 0 ]; do
     case "$1" in
         -o|--output)
@@ -118,12 +119,18 @@ while [ "$#" -gt 0 ]; do
         --output=*)
             output="${1#--output=}"
             ;;
+        http://*|https://*)
+            url="$1"
+            ;;
     esac
     shift || break
 done
 if [ -n "$output" ]; then
     case "$output" in
-        *.tar.gz)
+        *.tar.gz|*.tar.gz.dufs.*)
+            case "$url" in
+                https://www.spiritlhl.com/runtime/containerd/*) printf 503; exit 22 ;;
+            esac
             cp "$ARCHIVE_FIXTURE" "$output"
             ;;
         *.py)

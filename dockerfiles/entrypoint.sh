@@ -48,7 +48,7 @@ fi
 
 # 确保 SSH 主机密钥存在
 mkdir -p /var/run/sshd
-ssh-keygen -A 2>/dev/null || true
+ssh-keygen -A
 
 # 启动 cron
 if command -v cron >/dev/null 2>&1; then
