@@ -34,11 +34,6 @@ jobs:
           dockerfile: Dockerfile_openeuler
           tag_prefix: openeuler
     steps:
-    - name: Load trusted network recovery helpers
-      shell: bash
-      run: |
-        set -euo pipefail
-        curl --fail --silent --show-error --location --connect-timeout 15 --max-time 90 --retry 3 --retry-max-time 180 --retry-connrefused "https://raw.githubusercontent.com/oneclickvirt/containerd/main/.github/scripts/ci_network.sh" -o "$RUNNER_TEMP/ci-network.sh"
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Set up QEMU (multi-arch)
@@ -92,20 +87,10 @@ jobs:
           sudo bash tests/native_image_boot.sh "spiritlhl_${{ matrix.tag_prefix }}_${arch}.tar.gz" \
             "docker.io/spiritlhl/${{ matrix.tag_prefix }}:latest" "$arch"
         done
-    - name: Upload tars to GitHub Release
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: |
-        source "$RUNNER_TEMP/ci-network.sh"
-        gh release view "${{ matrix.tag_prefix }}" >/dev/null 2>&1 || \
-          gh release create "${{ matrix.tag_prefix }}" \
-            --title "${{ matrix.tag_prefix }}" \
-            --notes "containerd image for ${{ matrix.tag_prefix }} (amd64 + arm64)"
-        gh release upload "${{ matrix.tag_prefix }}" \
-          spiritlhl_${{ matrix.tag_prefix }}_amd64.tar.gz \
-          spiritlhl_${{ matrix.tag_prefix }}_arm64.tar.gz \
-          --clobber
-      shell: bash
+    - name: Publish both verified release archives
+      uses: oneclickvirt/images_auto_list/.github/actions/publish-archives@cac4ae400502e10b7cfa65cd82430d5ee5669cb2
+      with:
+        system: ${{ matrix.tag_prefix }}
     - name: Push multi-arch image to GHCR
       uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
       with:
