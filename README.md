@@ -1,5 +1,4 @@
 # containerd
-
 [![Hits](https://hits.spiritlhl.net/containerd.svg)](https://hits.spiritlhl.net/containerd)
 
 基于 containerd + nerdctl 的容器环境一键安装与管理脚本
@@ -24,10 +23,7 @@
 
 ## 说明
 
-- 使用 [nerdctl-full](https://github.com/containerd/nerdctl) 安装 containerd + runc + nerdctl + CNI + buildkitd 全套组件
-- 使用本仓库自编译的基础镜像，默认从 GitHub Releases 离线包加载；如配置 `CONTAINERD_IMAGE_REGISTRY`，则在离线包不可用时回退尝试该 registry
 - 支持系统：Ubuntu 22.04、Debian 12、Alpine、AlmaLinux 9、RockyLinux 9、OpenEuler 22.03
-- 支持架构：amd64、arm64
 
 ## Stargazers over time
 
